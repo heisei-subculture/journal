@@ -38,3 +38,45 @@ body{background-color:#ffda20;background-image:radial-gradient(#a875382b .8px,tr
 .article-actions{font-size:.85rem}
 .article-actions button,#article-pager button{padding:.35rem .75rem}
 #article-pager{display:flex;gap:.8rem}
+
+/* Printed song label and a glint of disc at the open edge of the sleeve. */
+.radio-sleeve {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  overflow: hidden;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: .5em;
+  padding: 9% 22% 9% 8%;
+  color: #28182e;
+  background: radial-gradient(#28182e28 .8px, transparent 1px) 0 0 / 6px 6px, var(--sleeve-color);
+}
+.radio-sleeve::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 56%;
+  aspect-ratio: 1;
+  right: -32%;
+  border-radius: 50%;
+  border: 2px solid #28182e;
+  background: radial-gradient(circle, #28182e 0 8%, #fff8ce 8.5% 14%, transparent 15% 64%, #ffffffad 65% 66%, transparent 67%),
+              conic-gradient(#9fa6e4, #fff6bc, #a0f4df, #cbafef, #fff8de, #9fa6e4);
+}
+.radio-sleeve span {
+  background: #28182e;
+  color: #fff5ce;
+  padding: .15em .55em;
+  font: bold clamp(10px, 4cqw, 16px)/1.35 var(--font);
+}
+.radio-sleeve strong {
+  font: 900 clamp(16px, 10cqw, 52px)/1.16 var(--display, var(--font));
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.cover > .radio-sleeve { position: absolute; inset: 0; z-index: 2; text-decoration: none; }
+.article-detail .radio-sleeve { float: right; width: min(42%, 160px); min-height: 84px; padding: 8px 22px 8px 8px; margin: 0 0 .5rem 1rem; }

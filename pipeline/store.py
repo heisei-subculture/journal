@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data/posts.json'
-CATEGORIES = ['音楽', 'アイドル', '映画・マンガ', 'お笑い', 'ゲーム', 'ファッション', 'グッズ・ガジェット', 'CM・広告', '雑記']
+CATEGORIES = ['音楽', 'アイドル', 'ドラマ', '映画・マンガ', 'お笑い', 'ゲーム', 'ファッション', 'グッズ・ガジェット', 'CM・広告', '雑記']
 JST = dt.timezone(dt.timedelta(hours=9))
 
 def now():
@@ -26,6 +26,12 @@ def validate(p):
     for key, limit in [('title', 140), ('summary', 400), ('comment', 4000), ('source_name', 100), ('source_url', 2000), ('image_url', 2000), ('selection_reason', 300)]:
         if not isinstance(p.get(key, ''), str) or len(p.get(key, '')) > limit:
             raise ValueError(f'{key}の長さ・形式を確認してください')
+    tags = p.get('tags', [])
+    if (not isinstance(tags, list) or len(tags) > 4
+            or any(not isinstance(tag, str) or not 1 <= len(tag) <= 50
+                   or tag != tag.strip() or tag.startswith(('#', '＃')) for tag in tags)
+            or len(tags) != len(set(tags))):
+        raise ValueError('タグは重複のない名前を4個まで、各50文字以内で指定してください')
     if not p.get('title', '').strip():
         raise ValueError('タイトルを入力してください')
     if p['type'] == 'thought' and not p.get('comment', '').strip():

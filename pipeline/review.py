@@ -23,7 +23,7 @@ def save_queue(queue):
     atomic(QUEUE, json.dumps(queue, ensure_ascii=False, indent=2)+'\n')
 def stage(batch):
     q=read_queue(); known={p['source_url'] for p in q['candidates']}|{p.get('source_url') for p in read()['posts']}
-    if len(batch)>10: raise ValueError('候補は1回最大10件です')
+    if len(batch)>40: raise ValueError('候補は1回最大40件です')
     added=0
     for p in batch:
         validate(p)

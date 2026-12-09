@@ -1,6 +1,19 @@
 'use strict';
 const feed = window.HEISEI_FEED || {posts:[],updated_at:null};
 let category = 'すべて', kind = 'all', query = '';
+const selectedTag = new URLSearchParams(location.search).get('tag') || '';
+const shelfTags = new Set(feed.posts.filter(post => post.type === 'news').flatMap(post => post.tags || []));
+function tagLink(tag) {
+  const link = node('a', 'topic-link', '#' + tag);
+  if (shelfTags.has(tag)) {
+    link.href = 'preview-echo/?' + new URLSearchParams({topic: tag});
+    link.setAttribute('aria-label', tag + 'の売り場へ');
+  } else {
+    link.href = '?' + new URLSearchParams({tag}) + '#feed-title';
+    link.setAttribute('aria-label', tag + 'の記事一覧');
+  }
+  return link;
+}
 let saved = new Set();
 try { saved = new Set(JSON.parse(localStorage.getItem('heisei-saved') || '[]')); } catch (_) {}
 const $ = s => document.querySelector(s);
@@ -8,10 +21,27 @@ const node = (tag, cls, text) => {const e = document.createElement(tag); if(cls)
 const date = value => new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Tokyo'}).format(new Date(value));
 const safeUrl = value => {try {const u = new URL(value); return u.protocol === 'https:' && !u.username && !u.password ? u.href : null;}catch(_){return null;}};
 function sourceLink(p) {const a = node('a','source',`${p.source_name}で読む ↗`);const url=safeUrl(p.source_url);if(url){a.href=url;a.target='_blank';a.rel='noopener noreferrer';}return a;}
+// Compare the full feed so filtering cannot turn a shared preview back on.
+const previewOwners = new Map();
+const repeatedPreviews = new Set();
+function previewKey(post) {
+  const image = safeUrl(post.image_url);
+  const source = safeUrl(post.source_url);
+  if (!image || !source) return null;
+  return new URL(source).hostname + ' ' + image;
+}
+for (const post of feed.posts) {
+  if (post.type !== 'news') continue;
+  const key = previewKey(post);
+  if (!key) continue;
+  if (previewOwners.has(key) && previewOwners.get(key) !== post.source_url) repeatedPreviews.add(key);
+  previewOwners.set(key, post.source_url);
+}
+
 function article(p, index) {
   const a = node('article','entry'+(index===0?' featured':'')); a.id=p.id; a.dataset.category=p.category;
   const cover=node('div','cover');cover.setAttribute('aria-hidden','true');
-  const words={'音楽':['J-POP','MUSIC'],'アイドル':['アイドル','IDOL'],'映画・マンガ':['映画と','マンガ'],'お笑い':['お笑い','COMEDY'],'ゲーム':['ゲーム','GAME'],'ファッション':['ファッション','FASHION'],'グッズ・ガジェット':['グッズ','GADGET'],'CM・広告':['CM','広告'],'雑記':['日々の','メモ']};
+  const words={'音楽':['J-POP','MUSIC'],'アイドル':['アイドル','IDOL'],'ドラマ':['ドラマ','TV DRAMA'],'映画・マンガ':['映画と','マンガ'],'お笑い':['お笑い','COMEDY'],'ゲーム':['ゲーム','GAME'],'ファッション':['ファッション','FASHION'],'グッズ・ガジェット':['グッズ','GADGET'],'CM・広告':['CM','広告'],'雑記':['日々の','メモ']};
   const topics={
     'tsunku-2007':['LOVE\nマシーン','つんく♂ / 2007'],
     'sasaji-2026':['スピッツ\nユニコーン\nプリプリ','笹路正徳 / 2026'],
@@ -21,13 +51,6 @@ function article(p, index) {
   };
   const label=topics[p.id]||words[p.category]||[p.category,'JOURNAL'];
   cover.append(node('span','cover-index',String(index+1).padStart(2,'0')),node('strong','cover-word',label[0]),node('span','cover-sub',label[1]));
-  if(p.type==='news' && safeUrl(p.image_url)){
-    cover.removeAttribute('aria-hidden');
-    const imageLink=node('a','article-image');imageLink.href=safeUrl(p.source_url);imageLink.target='_blank';imageLink.rel='noopener noreferrer';imageLink.setAttribute('aria-label',p.title+'（元記事）');
-    const img=node('img');img.alt='';img.loading=index===0?'eager':'lazy';img.decoding='async';img.referrerPolicy='no-referrer';
-    img.onload=()=>{a.classList.add('has-image');if(img.naturalWidth<300)a.classList.add('small-image');};img.onerror=()=>{imageLink.remove();a.classList.remove('has-image');};img.src=safeUrl(p.image_url);
-    imageLink.append(img);cover.append(imageLink);
-  }
   a.append(cover);
   const body=node('div','card-body');
   const meta=node('div','meta');meta.append(node('span','tag'+(p.type==='thought'?' thought':''),p.category));
@@ -39,7 +62,38 @@ function article(p, index) {
   const heading=node('h3');
   if(p.type==='news' && safeUrl(p.source_url)){const link=node('a','',p.title);link.href=safeUrl(p.source_url);link.target='_blank';link.rel='noopener noreferrer';heading.append(link);}else heading.textContent=p.title;
   body.append(heading);
+  function showTitleCover() {
+    a.classList.remove('has-image', 'small-image');
+    cover.removeAttribute('aria-hidden');
+    const sleeve = radioCover(p, 'a');
+    if (sleeve && safeUrl(p.source_url)) {
+      sleeve.href = safeUrl(p.source_url);
+      sleeve.target = '_blank';
+      sleeve.rel = 'noopener noreferrer';
+      sleeve.setAttribute('aria-label', p.title + '（元記事）');
+      cover.classList.add('song-cover');
+      cover.replaceChildren(sleeve);
+      return;
+    }
+    cover.classList.add('headline-cover');
+    cover.replaceChildren(node('span', 'headline-credit', p.source_name), heading);
+  }
+  const key = p.type === 'news' && previewKey(p);
+  if (key && !repeatedPreviews.has(key)) {
+    cover.removeAttribute('aria-hidden');
+    const imageLink=node('a','article-image');imageLink.href=safeUrl(p.source_url);imageLink.target='_blank';imageLink.rel='noopener noreferrer';imageLink.setAttribute('aria-label',p.title+'（元記事）');
+    const img=node('img');img.alt='';img.loading=index===0?'eager':'lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+    img.onload=()=>{a.classList.add('has-image');if(img.naturalWidth<300)a.classList.add('small-image');};img.onerror=showTitleCover;img.src=safeUrl(p.image_url);
+    imageLink.append(img);cover.append(imageLink);
+  } else if (p.type === 'news') {
+    showTitleCover();
+  }
   if(p.summary)body.append(node('p','summary',p.summary));
+  if (p.tags?.length) {
+    const topics = node('div', 'article-topics');
+    topics.append(...p.tags.map(tagLink));
+    body.append(topics);
+  }
   if(p.comment){const box=node('div','comment');box.append(node('span','comment-label',p.type==='thought'?'ひとりごと / EDITOR’S NOTE':'ひとこと / EDITOR’S COMMENT'),node('p','',p.comment));body.append(box);}
 
   const actions=node('div','entry-actions');
@@ -58,7 +112,7 @@ filterToggle.addEventListener('click', () => {
 function render(){
   const activeFilters = Number(category !== 'すべて') + Number(kind !== 'all') + Number(Boolean(query));
   filterToggle.textContent = activeFilters ? `絞り込み（${activeFilters}）` : '絞り込み';
-  const posts=feed.posts.filter(p=>(category==='すべて'||p.category===category)&&(kind==='all'||(kind==='saved'?saved.has(p.id):p.type===kind))&&[p.title,p.summary,p.comment,p.category].join(' ').toLocaleLowerCase().includes(query.toLocaleLowerCase())).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  const posts=feed.posts.filter(p=>(!selectedTag || p.tags?.includes(selectedTag))&&(category==='すべて'||p.category===category)&&(kind==='all'||(kind==='saved'?saved.has(p.id):p.type===kind))&&[p.title,p.summary,p.comment,p.category,...(p.tags || []).map(tag=>'#'+tag)].join(' ').toLocaleLowerCase().includes(query.toLocaleLowerCase())).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
   $('#feed').replaceChildren(...posts.map(article));$('#count').textContent=`${posts.length}件の投稿`;
   if(!posts.length){const e=node('div','empty');e.append(node('strong','',kind==='saved'?'保存した記事はありません。':kind==='thought'?'つぶやきはまだありません。':'該当する投稿はまだありません。'),node('p','',kind==='saved'?'記事の「☆ あとで読む」で、このブラウザに保存できます。':'別のジャンルや検索語でも探してみてください。'));$('#feed').append(e);}
 }
@@ -68,6 +122,11 @@ const genreButtons = document.querySelectorAll('.filters [data-category]');
 genreButtons.forEach(b=>b.onclick=()=>{category=b.dataset.category;genreButtons.forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});render();});
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;document.querySelectorAll('[data-kind]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});render();});
 $('#search').addEventListener('input',e=>{query=e.target.value;render();});
+if (selectedTag) {
+  $('#tag-selection').hidden = false;
+  $('#clear-tag').textContent = '#' + selectedTag + '　×';
+  $('#clear-tag').setAttribute('aria-label', 'タグ「' + selectedTag + '」の絞り込みを解除');
+}
 $('#updated').textContent=feed.updated_at?`更新 ${date(feed.updated_at)}`:'最初の配信を準備中';
 if(['127.0.0.1','localhost'].includes(location.hostname))$('#editor-link').hidden=false;
 render();

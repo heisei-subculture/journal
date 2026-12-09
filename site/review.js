@@ -46,8 +46,12 @@ function articleRow(post){
   const img = el('img');
   img.src=url(post.image_url); img.alt=''; img.loading='lazy'; img.referrerPolicy='no-referrer';
   img.onerror=()=>img.remove(); body.append(img);
+ }else{
+  const sleeve=radioCover(post);
+  if(sleeve)body.append(sleeve);
  }
  body.append(el('p',post.summary));
+ if(post.tags?.length)body.append(el('p',post.tags.map(tag=>'#'+tag).join('　')));
  if(post.selection_reason)body.append(el('p','選定理由：'+post.selection_reason));
  if(post.comment)body.append(el('p','コメント：'+post.comment));
  details.append(body);
@@ -79,7 +83,7 @@ function renderArticles(){
  const items = candidates.filter(post=>{
   if(filter.value && post.review_status!==filter.value)return false;
   if(category.value && post.category!==category.value)return false;
-  const fields=[post.title,post.summary,post.source_name,post.source_url,post.category,post.comment,post.selection_reason];
+  const fields=[post.title,post.summary,post.source_name,post.source_url,post.category,post.comment,post.selection_reason,...(post.tags || []).map(tag=>'#'+tag)];
   const text=fields.filter(Boolean).map(searchable).join(' ');
   return terms.every(term=>text.includes(term));
  });

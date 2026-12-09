@@ -156,3 +156,88 @@
   .journal .subfilters { column-gap: 10px; margin-top: 10px; }
 }
 @media(prefers-reduced-motion:reduce){.journal .category-sticker{transition:none}}
+
+/* A printed headline takes the place of the missing press photo. */
+.journal .entry .cover.headline-cover {
+  --stock: #ffaece;
+  --edge: #802d65;
+  container-type: inline-size;
+  height: auto;
+  min-height: 9rem;
+  padding: 22px 18px 24px 24px;
+  gap: 13px;
+  background:
+    repeating-linear-gradient(-45deg, var(--edge) 0 3px, transparent 3px 6px) left / 7px 100% no-repeat,
+    radial-gradient(#25173029 .8px, transparent 1px) 0 0 / 5px 5px, var(--stock);
+}
+.journal .entry[data-category="音楽"] .headline-cover { --stock: #a7e9ed; --edge: #287c87; }
+.journal .entry[data-category="ドラマ"] .headline-cover { --stock: #dfcaff; --edge: #7153ac; }
+.journal .entry[data-category="映画・マンガ"] .headline-cover { --stock: #ffc192; --edge: #965539; }
+.journal .entry[data-category="ゲーム"] .headline-cover { --stock: #cbe98a; --edge: #657332; }
+.journal .headline-cover::after { display: none; }
+.headline-credit {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: .2em .65em;
+  background: var(--ink);
+  color: #fff3bd;
+  font: 700 clamp(10px, 4cqw, 14px)/1.35 var(--hand);
+  overflow-wrap: anywhere;
+  transform: rotate(-2deg);
+}
+.journal .entry .cover.headline-cover h3 {
+  margin: 0;
+  font: 400 clamp(17px, 7.2cqw, 43px)/1.55 var(--display);
+  letter-spacing: -.035em;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+.journal .entry .headline-cover h3 a {
+  background: linear-gradient(transparent 58%, #fff3a9 58%, #fff3a9 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.headline-cover + .card-body .meta { margin-bottom: 10px; }
+@media (max-width: 600px) {
+  .journal .entry .cover.headline-cover { padding: 16px 11px 18px 16px; gap: 9px; min-height: 7rem; }
+}
+
+/* Let a long song name set the height, even in the narrow mobile columns. */
+.journal .entry .cover.song-cover {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+}
+.journal .song-cover::after { display: none; }
+.journal .song-cover > .radio-sleeve {
+  position: relative;
+  min-height: clamp(8rem, 15vw, 14rem);
+  padding: 1.25rem 22% 1.25rem 8%;
+}
+.song-cover .radio-sleeve strong { font-weight: 400; }
+.song-cover .radio-sleeve span { max-width: 100%; overflow-wrap: anywhere; }
+.song-cover .radio-sleeve:focus-visible { outline-offset: -5px; }
+
+.article-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 10px 0;
+}
+.topic-link, #clear-tag {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.topic-link { font-size: 13px; padding: 4px 0; }
+.topic-link:hover, #clear-tag:hover { text-decoration-thickness: 2px; }
+#tag-selection { margin: 12px 0; }
+#clear-tag {
+  display: inline-block;
+  background: #ffe9a5;
+  padding: 5px 10px;
+  border: 2px solid currentColor;
+  border-radius: 8px;
+}

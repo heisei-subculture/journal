@@ -20,6 +20,8 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest discover -s tests
       - run: python pipeline/package.py
+        env:
+          GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
