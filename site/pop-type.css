@@ -1,7 +1,7 @@
 /* Rounded, buoyant pop lettering, with handwritten shelf-label accents. */
 @font-face{font-family:PopDisplay;src:url('fonts/mochiy-pop-one.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
 @font-face{font-family:PopHand;src:url('fonts/yusei-magic.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
-.journal{--display:PopDisplay,'Hiragino Kaku Gothic ProN',sans-serif;--hand:PopHand,'Hiragino Sans',sans-serif}
+.journal{background:#fff9e6;--display:PopDisplay,'Hiragino Kaku Gothic ProN',sans-serif;--hand:PopHand,'Hiragino Sans',sans-serif}
 .journal .masthead{padding-top:34px;padding-bottom:30px;gap:24px}
 .journal .brand{font-family:var(--display);font-weight:400;font-size:clamp(28px,3.6vw,48px);gap:17px;transform:rotate(-2deg)}
 .journal .brand-name{display:flex;align-items:center;gap:.08em;white-space:nowrap;line-height:1.35;letter-spacing:.015em}
@@ -66,49 +66,37 @@
 @media(max-width:1000px){.journal .masthead{gap:8px}.journal .brand{flex-basis:600px;width:min(100%,600px)}.journal .masthead nav{margin-left:auto}}
 @media(max-width:600px){.journal .masthead{padding-top:18px;padding-bottom:20px;gap:12px}.journal .brand{flex-basis:100%;max-width:100%}.journal .masthead nav{width:100%;justify-content:flex-end;gap:16px}}
 
-/* Collectible category stickers sit above their shelf labels. */
-.journal .category-symbol{display:grid;place-items:center;font-size:33px;line-height:1}
-.journal .filters{align-items:flex-end;gap:50px 12px;padding-top:40px}
-.journal .filters button{position:relative;min-height:42px;white-space:nowrap}
-.journal .category-sticker{position:absolute;width:52px;height:52px;object-fit:contain;left:50%;top:-43px;transform:translateX(-50%) rotate(-8deg);pointer-events:none;transition:transform .15s ease}
-.journal .filters button:nth-child(odd) .category-sticker{transform:translateX(-50%) rotate(8deg)}
-.journal .filters button:hover .category-sticker,.journal .filters button:focus-visible .category-sticker{transform:translateX(-50%) translateY(-4px) rotate(0)}
+.journal .filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 0;
+}
+.journal .filters button:nth-child(n) {
+  color: var(--ink);
+  background: #fffaf0;
+  border: 1px solid #b7aca2;
+  border-bottom: 2px solid #a29991;
+  border-radius: 2px 6px 2px 2px;
+  box-shadow: none;
+  transform: none;
+  font: 700 13px/1.3 var(--font);
+  padding: 7px 10px;
+  min-height: 34px;
+  white-space: nowrap;
+}
+.journal .filters button[aria-pressed="true"]:nth-child(n) {
+  background: #9bdbd5;
+  border-color: #46726f;
+}
+.journal .filters button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
 .filter-toggle { display: none; }
-
 @media (max-width: 760px) {
-  .journal .filters {
-    box-sizing: border-box;
-    width: 100%;
-    flex-wrap: nowrap;
-    align-items: center;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-padding-inline: 4px;
-    scrollbar-width: thin;
-    gap: 8px;
-    padding: 5px 4px 8px;
-  }
-
-  .journal .filters button {
-    display: inline-flex;
-    align-items: center;
-    flex: none;
-    gap: 4px;
-    min-height: 44px;
-    padding: 5px 10px;
-    transform: none;
-  }
-
-  .journal .filters button .category-sticker {
-    position: static;
-    width: 26px;
-    height: 26px;
-    font-size: 22px;
-  }
-
-  .journal .filters button:nth-child(n) .category-sticker {
-    transform: none;
-  }
+  .journal .filters button:nth-child(n) { min-height: 44px; }
 }
 
 @media (max-width: 600px) {
@@ -123,7 +111,7 @@
   .journal .section-heading #updated { grid-column: 1; }
   .journal .filter-toggle {
     display: inline-flex;
-    grid-area: 1 / 2 / span 2;
+    grid-area: 1 / 2;
     align-items: center;
     justify-content: center;
     gap: 8px;
@@ -155,7 +143,6 @@
   .journal .search input { font-size: 16px; }
   .journal .subfilters { column-gap: 10px; margin-top: 10px; }
 }
-@media(prefers-reduced-motion:reduce){.journal .category-sticker{transition:none}}
 
 /* A printed headline takes the place of the missing press photo. */
 .journal .entry .cover.headline-cover {
@@ -172,7 +159,7 @@
 }
 .journal .entry[data-category="音楽"] .headline-cover { --stock: #a7e9ed; --edge: #287c87; }
 .journal .entry[data-category="ドラマ"] .headline-cover { --stock: #dfcaff; --edge: #7153ac; }
-.journal .entry[data-category="映画・マンガ"] .headline-cover { --stock: #ffc192; --edge: #965539; }
+.journal .entry:is([data-category="映画"],[data-category="マンガ"]) .headline-cover { --stock: #ffc192; --edge: #965539; }
 .journal .entry[data-category="ゲーム"] .headline-cover { --stock: #cbe98a; --edge: #657332; }
 .journal .headline-cover::after { display: none; }
 .headline-credit {
@@ -240,4 +227,45 @@
   padding: 5px 10px;
   border: 2px solid currentColor;
   border-radius: 8px;
+}
+
+/* Shop window, with the article notes on a printed shelf ticket. */
+.storefront { margin: 0 0 clamp(22px, 3vw, 42px); }
+.storefront-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.storefront-head a, #front-enter { font: 700 14px/1.5 var(--hand); }
+#shelf-switch { display: flex; gap: 5px; margin-top: 10px; padding-left: 6px; overflow-x: auto; }
+#shelf-switch button { flex: none; padding: 7px 16px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 8px 8px 0 0; background: #ffe997; font: 400 14px/1.5 var(--display); }
+#shelf-switch button[aria-pressed="true"] { background: var(--ink); color: #fff495; }
+#shelf-switch button:focus-visible { outline-offset: -4px; outline-color: #e74ba1; }
+.storefront-window { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(230px, 1fr); border: 3px solid var(--ink); box-shadow: 4px 5px 0 var(--ink); background: #fff4be; }
+#front-scene { position: relative; align-self: center; aspect-ratio: var(--ratio); }
+#front-scene picture, #front-scene img { display: block; width: 100%; height: 100%; }
+.front-sign { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); font-size: 0; border-radius: 8px; }
+.front-sign:hover, .front-sign:focus-visible { outline: 3px dashed #fff58e; outline-offset: 1px; box-shadow: 0 0 0 4px #32232d; }
+.shelf-slip { border-left: 3px solid var(--ink); padding: clamp(14px, 2vw, 28px); align-content: center; background: #fff4be; }
+.shelf-slip h2 { display: inline-block; margin: 0; background: #f881b7; padding: 2px 10px 4px; transform: rotate(-2deg); font: 400 clamp(17px, 2vw, 23px)/1.5 var(--display); }
+.shelf-slip ul { list-style: none; margin: 10px 0; padding: 0; }
+.shelf-slip li { padding: 8px 0; border-bottom: 1px dashed #866f59; }
+.shelf-slip li small { display: block; font-size: 11px; color: var(--muted); }
+.shelf-slip li a { font: 700 clamp(14px, 1.3vw, 18px)/1.5 var(--font); text-decoration: none; }
+.shelf-slip a:hover { text-decoration: underline; }
+#front-enter { display: inline-block; padding-block: 6px; }
+@media(max-width: 760px) {
+  .storefront-window { grid-template-columns: minmax(0, 1fr); }
+  .shelf-slip { border-left: 0; border-top: 2px solid var(--ink); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 6px 12px; gap: 4px; }
+  .shelf-slip h2 { background: none; padding: 0; transform: none; font-size: 15px; }
+  .shelf-slip ul { display: none; }
+}
+@media(max-width: 600px) {
+  .storefront-head { flex-direction: column-reverse; align-items: stretch; gap: 0; }
+  .storefront-head > a { align-self: flex-end; }
+  .storefront-head a, #front-enter { font-size: 13px; }
+  #shelf-switch { margin-top: 5px; padding-left: 0; gap: 3px; }
+  #shelf-switch button { padding: 8px 7px; font-size: 12px; }
+  #front-scene { aspect-ratio: var(--compact-ratio); }
+  .front-sign { left: var(--compact-x); top: var(--compact-y); width: var(--compact-w); height: var(--compact-h); }
+}
+
+@media(min-width: 761px) {
+  .journal .masthead .brand { max-width: 480px; }
 }

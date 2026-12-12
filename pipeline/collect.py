@@ -11,7 +11,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from store import ROOT, JST, read, now
 
-SOURCES = [('music','音楽','音楽ナタリー'), ('owarai','お笑い','お笑いナタリー'), ('eiga','映画・マンガ','映画ナタリー'), ('comic','映画・マンガ','コミックナタリー')]
+SOURCES = [('music','音楽','音楽ナタリー'), ('owarai','お笑い','お笑いナタリー'), ('eiga','映画','映画ナタリー'), ('comic','マンガ','コミックナタリー')]
 NS = {'a': 'http://www.w3.org/2005/Atom'}
 
 def parse(xml, category, name):

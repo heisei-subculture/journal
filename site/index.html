@@ -2,20 +2,43 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>平成サブカル通信</title>
+<title>深夜のラテ欄</title>
 <meta name="description" content="音楽・アイドル・ドラマ・映画・マンガ・ゲーム・お笑いの記事とコメント。">
-<meta name="theme-color" content="#ffda20"><link rel="stylesheet" href="style.css?v=6">
-<link rel="stylesheet" href="pop-type.css?v=14">
+<meta name="theme-color" content="#fff9e6"><link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="pop-type.css?v=18">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body class="journal">
 <a class="skip" href="#feed">記事へスキップ</a>
-<header class="masthead"><a class="brand" href="index.html"><img class="brand-logo" src="assets/heisei-logo.png" alt="平成サブカル通信" width="2056" height="752" fetchpriority="high"></a><nav aria-label="メイン"><a href="#feed">記事を読む ↓</a><a href="#about">この通信について</a><a id="editor-link" href="editor.html" hidden>管理画面 ↗</a></nav></header>
+<header class="masthead"><a class="brand" href="index.html"><img class="brand-logo" src="assets/shinya-rate-logo.webp" alt="深夜のラテ欄" width="1440" height="480" fetchpriority="high"></a><nav aria-label="メイン"><a href="#about">このサイトについて</a><a id="editor-link" href="editor.html" hidden>管理画面 ↗</a></nav></header>
 <main>
-<section class="reading" aria-labelledby="feed-title"><div class="section-heading"><h2 id="feed-title">記事一覧</h2><p id="updated">読み込み中</p>
+<section class="storefront" id="storefront" aria-label="テーマから探す" hidden>
+  <div class="storefront-head">
+    <div id="shelf-switch" role="group" aria-label="テーマを選ぶ"></div>
+    <a href="preview-echo/#themes">すべてのタグを探す ↗</a>
+  </div>
+  <div class="storefront-window">
+    <div id="front-scene"></div>
+    <div class="shelf-slip"><h2 id="front-name"></h2><ul id="front-picks"></ul><a id="front-enter"></a></div>
+  </div>
+</section>
+<section class="reading" id="feed-title" aria-label="記事"><div class="section-heading"><p id="updated">読み込み中</p>
 <button class="filter-toggle" type="button" aria-expanded="false" aria-controls="filter-panel">絞り込み</button></div>
 <div id="filter-panel">
-<div class="controls"><div class="filters" role="group" aria-label="ジャンル"><button class="active" data-category="すべて" aria-pressed="true">すべて</button><button data-category="音楽" aria-pressed="false"><img class="category-sticker" src="assets/sticker-music.png" alt="" width="52" height="52"><span>音楽</span></button><button data-category="アイドル" aria-pressed="false"><img class="category-sticker" src="assets/sticker-idol.png" alt="" width="52" height="52"><span>アイドル</span></button><button data-category="ドラマ" aria-pressed="false"><span class="category-sticker category-symbol" aria-hidden="true">📼</span><span>ドラマ</span></button><button data-category="映画・マンガ" aria-pressed="false"><img class="category-sticker" src="assets/sticker-cinema.png" alt="" width="52" height="52"><span>映画・マンガ</span></button><button data-category="お笑い" aria-pressed="false"><img class="category-sticker" src="assets/sticker-comedy.png" alt="" width="52" height="52"><span>お笑い</span></button><button data-category="ゲーム" aria-pressed="false"><img class="category-sticker" src="assets/sticker-game.png" alt="" width="52" height="52"><span>ゲーム</span></button><button data-category="ファッション" aria-pressed="false"><span class="category-sticker category-symbol" aria-hidden="true">👕</span><span>ファッション</span></button><button data-category="グッズ・ガジェット" aria-pressed="false"><span class="category-sticker category-symbol" aria-hidden="true">📸</span><span>グッズ・ガジェット</span></button><button data-category="CM・広告" aria-pressed="false"><span class="category-sticker category-symbol" aria-hidden="true">📺</span><span>CM・広告</span></button><button data-category="雑記" aria-pressed="false"><img class="category-sticker" src="assets/sticker-notes.png" alt="" width="52" height="52"><span>雑記</span></button></div><label class="search"><span>検索</span><input id="search" type="search" placeholder="好きな名前や作品で探す" aria-label="記事を検索"></label></div>
+<div class="controls"><div class="filters" role="group" aria-label="ジャンル"><button class="active" data-category="すべて" aria-pressed="true">すべて</button>
+<button data-category="音楽" aria-pressed="false">音楽</button>
+<button data-category="アイドル" aria-pressed="false">アイドル</button>
+<button data-category="ドラマ" aria-pressed="false">ドラマ</button>
+<button data-category="テレビ・バラエティ" aria-pressed="false">テレビ・バラエティ</button>
+<button data-category="映画" aria-pressed="false">映画</button>
+<button data-category="マンガ" aria-pressed="false">マンガ</button>
+<button data-category="本・雑誌" aria-pressed="false">本・雑誌</button>
+<button data-category="お笑い" aria-pressed="false">お笑い</button>
+<button data-category="ゲーム" aria-pressed="false">ゲーム</button>
+<button data-category="ファッション" aria-pressed="false">ファッション</button>
+<button data-category="グッズ・ガジェット" aria-pressed="false">グッズ・ガジェット</button>
+<button data-category="CM・広告" aria-pressed="false">CM・広告</button>
+<button data-category="雑記" aria-pressed="false">雑記</button></div><label class="search"><span>検索</span><input id="search" type="search" placeholder="好きな名前や作品で探す" aria-label="記事を検索"></label></div>
 <div class="subfilters" role="group" aria-label="投稿種別"><button class="active" data-kind="all" aria-pressed="true">すべての投稿</button><button data-kind="news" aria-pressed="false">ニュース・再発見</button><button data-kind="thought" aria-pressed="false">つぶやき</button><button data-kind="saved" aria-pressed="false">あとで読む ☆</button></div>
 </div>
 <div id="tag-selection" hidden><a id="clear-tag" href="index.html#feed-title"></a></div>
@@ -24,6 +47,6 @@
 </section>
 <section id="about" class="about"><details><summary>このサイトについて</summary><p>記事の要約には、出典と元記事の公開日を添えています。「あとで読む」は、このブラウザに保存されます。</p></details></section>
 </main>
-<footer><span>平成サブカル通信</span><span>HEISEI SUBCULTURE JOURNAL</span><a href="#">ページの先頭へ ↑</a></footer>
-<script src="feed.js"></script><script src="radio-cover.js"></script><script src="app.js?v=14"></script>
+<footer><span>深夜のラテ欄</span><a href="#">ページの先頭へ ↑</a></footer>
+<script src="feed.js"></script><script src="radio-cover.js"></script><script src="preview-echo/scenes.js"></script><script src="app.js?v=18"></script>
 </body></html>

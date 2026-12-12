@@ -66,5 +66,5 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == '__main__':
     with locked(): build()
-    print('平成サブカル通信 http://127.0.0.1:8766\n編集室 http://127.0.0.1:8766/editor.html', flush=True)
+    print('深夜のラテ欄 http://127.0.0.1:8766\n編集室 http://127.0.0.1:8766/editor.html', flush=True)
     ThreadingHTTPServer(('127.0.0.1',8766), Handler).serve_forever()

@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data/posts.json'
-CATEGORIES = ['音楽', 'アイドル', 'ドラマ', '映画・マンガ', 'お笑い', 'ゲーム', 'ファッション', 'グッズ・ガジェット', 'CM・広告', '雑記']
+CATEGORIES = ['音楽', 'アイドル', 'ドラマ', 'テレビ・バラエティ', '映画', 'マンガ', '本・雑誌', 'お笑い', 'ゲーム', 'ファッション', 'グッズ・ガジェット', 'CM・広告', '雑記']
 JST = dt.timezone(dt.timedelta(hours=9))
 
 def now():
